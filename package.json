@@ -4,12 +4,12 @@
   "private": true,
   "description": "IT-Simplera Solutions Project 06: Full Stack Booking & Appointment System",
   "scripts": {
-    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "dev": "node ./node_modules/concurrently/dist/bin/concurrently.js \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
     "build": "npm --prefix server run build && npm --prefix client run build",
     "test": "npm --prefix server test",
     "seed": "npm --prefix server run seed",
     "lint": "npm --prefix server run lint && npm --prefix client run lint",
-    "format": "prettier --write \"client/src/**/*.{ts,tsx,css}\" \"server/src/**/*.ts\""
+    "format": "node ./node_modules/prettier/bin/prettier.cjs --write \"client/src/**/*.{ts,tsx,css}\" \"server/src/**/*.ts\""
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
