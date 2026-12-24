@@ -3,6 +3,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../app';
 import { connectDatabase, disconnectDatabase } from '../config/db';
+import { env } from '../config/env';
 import { EmailLog } from '../models/EmailLog';
 import { User } from '../models/User';
 import { strongPasswordSchema } from '../utils/passwordValidation';
@@ -12,6 +13,11 @@ describe('Password Strength, Confirm Password & Forgot/Reset Password Flow', () 
   let app: ReturnType<typeof createApp>;
 
   beforeAll(async () => {
+    // Disable SMTP during automated test so devResetToken is returned without touching real .env
+    env.smtpHost = '';
+    env.smtpUser = '';
+    env.smtpPass = '';
+
     replSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
     const uri = replSet.getUri();
     process.env.MONGODB_URI = uri;
