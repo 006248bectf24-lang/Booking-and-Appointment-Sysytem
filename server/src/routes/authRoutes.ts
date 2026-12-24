@@ -9,28 +9,44 @@ import { ProviderProfile } from '../models/ProviderProfile';
 import { User } from '../models/User';
 import { sendEmail } from '../services/emailService';
 import { AppError } from '../utils/errors';
+import { strongPasswordSchema, verifyEmailDomainHasMx } from '../utils/passwordValidation';
 
 const router = Router();
 
-const registerSchema = z.object({
-  name: z.string().min(2).max(100),
-  email: z.string().email(),
-  password: z.string().min(6).max(100),
-  role: z.enum(['CUSTOMER', 'PROVIDER']).default('CUSTOMER'),
-  timezone: z.string().min(1).default('UTC'),
-  providerDetails: z
-    .object({
-      displayName: z.string().min(2).max(120).optional(),
-      category: z.string().min(2).max(80).optional(),
-      bio: z.string().max(1500).optional(),
-      location: z.string().max(200).optional(),
-    })
-    .optional(),
-});
+const registerSchema = z
+  .object({
+    name: z.string().min(2).max(100),
+    email: z.string().email('Please enter a valid email address (e.g. yourname@gmail.com).'),
+    password: strongPasswordSchema,
+    confirmPassword: z.string().optional(),
+    role: z.enum(['CUSTOMER', 'PROVIDER']).default('CUSTOMER'),
+    timezone: z.string().min(1).default('UTC'),
+    providerDetails: z
+      .object({
+        displayName: z.string().min(2).max(120).optional(),
+        category: z.string().min(2).max(80).optional(),
+        bio: z.string().max(1500).optional(),
+        location: z.string().max(200).optional(),
+      })
+      .optional(),
+  })
+  .refine((d) => d.confirmPassword === undefined || d.password === d.confirmPassword, {
+    message: 'Passwords do not match.',
+    path: ['confirmPassword'],
+  });
 
 router.post('/register', async (req, res, next) => {
   try {
     const data = registerSchema.parse(req.body);
+    const hasMx = await verifyEmailDomainHasMx(data.email);
+    if (!hasMx) {
+      throw new AppError(
+        'Email domain does not appear to accept emails. Please use a valid email account (e.g. @gmail.com).',
+        400,
+        'INVALID_EMAIL_DOMAIN',
+      );
+    }
+
     const existing = await User.findOne({ email: data.email.toLowerCase() }).lean();
     if (existing) {
       throw new AppError('An account with this email already exists.', 409, 'EMAIL_EXISTS');
@@ -157,19 +173,32 @@ router.post('/forgot-password', async (req, res, next) => {
       const resetLink = `${env.clientUrl}/reset-password?token=${rawToken}`;
       await sendEmail({
         to: user.email,
-        subject: 'AppointFlow Password Reset',
-        text: `Hi ${user.name},\n\nUse this link to reset your password (expires in 1 hour):\n${resetLink}\n\nToken: ${rawToken}`,
+        subject: 'AppointFlow — Reset Your Password',
+        text: `Hi ${user.name},\n\nWe received a request to reset your AppointFlow password.\n\nClick the link below to choose a new password (expires in 1 hour):\n${resetLink}\n\nOr paste this reset token:\n${rawToken}\n\nIf you did not request this, you can safely ignore this email.`,
+        html: `
+          <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:24px;border:1px solid #e7e5e4;border-radius:16px;">
+            <h2 style="color:#0f766e;margin-top:0;">AppointFlow Password Reset</h2>
+            <p>Hi <strong>${user.name}</strong>,</p>
+            <p>Click the button below to reset your password. This link expires in 1 hour.</p>
+            <p style="margin:24px 0;">
+              <a href="${resetLink}" style="background:#0f766e;color:#ffffff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold;display:inline-block;">Reset Password</a>
+            </p>
+            <p style="font-size:12px;color:#64748b;">Or copy this token: <code>${rawToken}</code></p>
+          </div>
+        `,
         type: 'PASSWORD_RESET',
       });
 
-      if (env.nodeEnv !== 'production') {
+      if (env.nodeEnv !== 'production' && !env.smtpHost) {
         devResetToken = rawToken;
       }
     }
 
     res.json({
       success: true,
-      message: 'If an account exists for that email, a password reset link has been sent.',
+      emailConfigured: Boolean(env.smtpHost && env.smtpUser),
+      message:
+        'If an account exists for that email, a password reset link has been sent to your inbox.',
       ...(devResetToken ? { devResetToken } : {}),
     });
   } catch (err) {
@@ -182,7 +211,12 @@ router.post('/reset-password', async (req, res, next) => {
     const { token, newPassword } = z
       .object({
         token: z.string().min(10),
-        newPassword: z.string().min(6).max(100),
+        newPassword: strongPasswordSchema,
+        confirmPassword: z.string().optional(),
+      })
+      .refine((d) => d.confirmPassword === undefined || d.newPassword === d.confirmPassword, {
+        message: 'Passwords do not match.',
+        path: ['confirmPassword'],
       })
       .parse(req.body);
 
