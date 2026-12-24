@@ -23,18 +23,18 @@ async function seed() {
   ]);
 
   const [adminHash, providerHash, customerHash] = await Promise.all([
-    bcrypt.hash('Admin123!', 10),
+    bcrypt.hash(env.adminPassword, 10),
     bcrypt.hash('Provider123!', 10),
     bcrypt.hash('Customer123!', 10),
   ]);
 
   const admin = await User.create({
-    name: 'Nisar Admin',
-    email: 'admin@appointflow.dev',
+    name: 'Admin',
+    email: env.adminEmail,
     passwordHash: adminHash,
     role: 'ADMIN',
     timezone: 'Asia/Karachi',
-    avatarUrl: 'https://api.dicebear.com/9.x/initials/svg?seed=NA',
+    avatarUrl: 'https://api.dicebear.com/9.x/initials/svg?seed=AD',
   });
 
   const customer = await User.create({
@@ -369,7 +369,7 @@ async function seed() {
   });
 
   console.log('[Seed] Seeded demo data successfully!');
-  console.log(`  Admin:    ${admin.email} / Admin123!`);
+  console.log(`  Admin:    ${admin.email} (password from ADMIN_PASSWORD)`);
   console.log(`  Provider: ${saraUser.email} / Provider123!`);
   console.log(`  Provider: ${alexUser.email} / Provider123!`);
   console.log(`  Pending:  ${pendingUser.email} / Provider123!`);

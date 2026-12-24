@@ -34,11 +34,6 @@ export function LoginPage() {
     }
   };
 
-  const fillDemo = (demoEmail: string, demoPass: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-  };
-
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
       <div className="bg-white rounded-[2rem] border border-stone-200 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
@@ -56,8 +51,8 @@ export function LoginPage() {
               Every appointment synchronized across timezones.
             </h2>
             <p className="text-xs text-teal-100 leading-relaxed">
-              Sign in as a Customer, Specialist Provider, or Platform Admin to explore the live
-              booking workflow.
+              Sign in as a Customer, Specialist Provider, or Platform Admin to access your
+              booking dashboard.
             </p>
           </div>
         </div>
@@ -111,36 +106,7 @@ export function LoginPage() {
             </button>
           </form>
 
-          <div className="pt-4 border-t border-stone-100">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-              Quick Demo Accounts (Seeded)
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo('customer@appointflow.dev', 'Customer123!')}
-                className="px-2.5 py-2 rounded-xl bg-stone-100 hover:bg-teal-50 hover:text-teal-900 text-xs font-bold text-slate-700 transition cursor-pointer"
-              >
-                Customer
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('dr.sara@appointflow.dev', 'Provider123!')}
-                className="px-2.5 py-2 rounded-xl bg-stone-100 hover:bg-teal-50 hover:text-teal-900 text-xs font-bold text-slate-700 transition cursor-pointer"
-              >
-                Provider
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('admin@appointflow.dev', 'Admin123!')}
-                className="px-2.5 py-2 rounded-xl bg-stone-100 hover:bg-teal-50 hover:text-teal-900 text-xs font-bold text-slate-700 transition cursor-pointer"
-              >
-                Admin
-              </button>
-            </div>
-          </div>
-
-          <p className="text-center text-xs text-slate-500">
+          <p className="text-center text-xs text-slate-500 pt-2">
             New here?{' '}
             <Link to="/register" className="text-teal-800 font-bold hover:underline">
               Create an account
@@ -526,12 +492,12 @@ export function ResetPasswordPage() {
         )}
 
         {successMsg ? (
-          <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm space-y-3 text-center">
+          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm space-y-3 text-center">
             <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-            <div className="font-bold">{successMsg}</div>
+            <p className="font-semibold">{successMsg}</p>
             <Link
               to="/login"
-              className="inline-block w-full py-2.5 rounded-xl bg-teal-900 hover:bg-teal-800 text-white text-sm font-bold transition"
+              className="inline-block w-full py-2.5 rounded-xl bg-teal-900 text-white text-xs font-bold hover:bg-teal-800 transition"
             >
               Sign In with New Password
             </Link>
@@ -542,10 +508,10 @@ export function ResetPasswordPage() {
               <label className="block text-xs font-bold text-slate-700 mb-1">Reset Token</label>
               <input
                 required
-                placeholder="Paste reset token from your email"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-700"
+                placeholder="Paste reset token"
+                className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
               />
             </div>
 
@@ -553,7 +519,6 @@ export function ResetPasswordPage() {
               label="New Password"
               value={newPassword}
               onChange={setNewPassword}
-              placeholder="e.g. SecurePass@2026"
               autoComplete="new-password"
             />
 
@@ -564,7 +529,6 @@ export function ResetPasswordPage() {
                 label="Confirm New Password"
                 value={confirmPassword}
                 onChange={setConfirmPassword}
-                placeholder="Re-enter your new password"
                 autoComplete="new-password"
               />
               {confirmPassword.length > 0 && (
@@ -583,78 +547,11 @@ export function ResetPasswordPage() {
               disabled={loading}
               className="w-full py-3 rounded-2xl bg-teal-900 hover:bg-teal-800 text-white text-sm font-bold shadow-sm transition cursor-pointer"
             >
-              {loading ? 'Updating Password...' : 'Update Password'}
+              {loading ? 'Resetting...' : 'Reset Password'}
             </button>
           </form>
         )}
       </div>
-    </div>
-  );
-}
-
-export function ProfileSettingsPage() {
-  const { user, refreshMe, setTimezone } = useAuth();
-  const [name, setName] = useState(user?.name || '');
-  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '');
-  const [tz, setTz] = useState(user?.timezone || 'UTC');
-  const [saved, setSaved] = useState('');
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await api.patch('/auth/profile', { name, avatarUrl, timezone: tz });
-    setTimezone(tz);
-    await refreshMe();
-    setSaved('Profile updated successfully.');
-  };
-
-  return (
-    <div className="max-w-lg mx-auto px-4 py-10">
-      <form
-        onSubmit={handleSave}
-        className="bg-white rounded-3xl border border-stone-200 p-8 space-y-4 shadow-sm"
-      >
-        <h1 className="text-xl font-bold text-slate-900">Account Settings</h1>
-        {saved && (
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
-            {saved}
-          </div>
-        )}
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">Avatar URL</label>
-          <input
-            value={avatarUrl}
-            onChange={(e) => setAvatarUrl(e.target.value)}
-            className="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1">
-            Personal Timezone
-          </label>
-          <select
-            value={tz}
-            onChange={(e) => setTz(e.target.value)}
-            className="w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm"
-          >
-            {COMMON_TIMEZONES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button className="px-6 py-2.5 rounded-full bg-teal-900 hover:bg-teal-800 text-white text-sm font-semibold">
-          Save Changes
-        </button>
-      </form>
     </div>
   );
 }

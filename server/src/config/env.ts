@@ -16,4 +16,6 @@ export const env = {
   smtpPass: process.env.SMTP_PASS || '',
   smtpFrom: process.env.SMTP_FROM || 'AppointFlow <no-reply@appointflow.local>',
   cronSecret: process.env.CRON_SECRET || 'dev-cron-secret',
+  adminEmail: process.env.ADMIN_EMAIL || 'admin@appointflow.dev',
+  adminPassword: process.env.ADMIN_PASSWORD || 'Admin123!',
 };
