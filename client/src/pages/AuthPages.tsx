@@ -555,3 +555,100 @@ export function ResetPasswordPage() {
     </div>
   );
 }
+export function ProfileSettingsPage() {
+  const { user, refreshUser } = useAuth();
+  const [name, setName] = useState(user?.name || '');
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '');
+  const [timezone, setTimezone] = useState(user?.timezone || detectBrowserTimezone());
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    setMessage('');
+    try {
+      await api.patch('/auth/profile', { name, avatarUrl, timezone });
+      if (refreshUser) await refreshUser();
+      setMessage('Profile updated successfully.');
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Failed to update profile'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-lg mx-auto px-4 py-12">
+      <div className="bg-white rounded-3xl border border-stone-200 p-8 space-y-5 shadow-lg">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Profile Settings</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Update your display name, avatar URL, and personal timezone.
+          </p>
+        </div>
+
+        {error && (
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+            {error}
+          </div>
+        )}
+        {message && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">
+            {message}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+            <input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Avatar URL</label>
+            <input
+              value={avatarUrl}
+              onChange={(e) => setAvatarUrl(e.target.value)}
+              placeholder="https://..."
+              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-700"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">Timezone</label>
+            <select
+              value={timezone}
+              onChange={(e) => setTimezone(e.target.value)}
+              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm"
+            >
+              {!COMMON_TIMEZONES.some((t) => t.value === timezone) && (
+                <option value={timezone}>{timezone}</option>
+              )}
+              {COMMON_TIMEZONES.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 rounded-2xl bg-teal-900 hover:bg-teal-800 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            {loading ? 'Saving...' : 'Save Changes'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
