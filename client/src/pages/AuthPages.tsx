@@ -13,10 +13,18 @@ import { api, extractErrorMessage } from '../services/api';
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [selectedRole, setSelectedRole] = useState<'CUSTOMER' | 'PROVIDER' | 'ADMIN'>('CUSTOMER');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const handleRoleSelect = (role: 'CUSTOMER' | 'PROVIDER' | 'ADMIN') => {
+    setSelectedRole(role);
+    setEmail('');
+    setPassword('');
+    setError('');
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,18 +71,42 @@ export function LoginPage() {
             <p className="text-sm text-slate-500 mt-1">Sign in to manage your appointments.</p>
           </div>
 
+          <div className="grid grid-cols-3 gap-2">
+            {(['CUSTOMER', 'PROVIDER', 'ADMIN'] as const).map((role) => (
+              <button
+                key={role}
+                type="button"
+                onClick={() => handleRoleSelect(role)}
+                className={`py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                  selectedRole === role
+                    ? 'bg-teal-900 text-white border-teal-900'
+                    : 'bg-stone-50 text-slate-700 border-stone-200 hover:bg-teal-50 hover:text-teal-900'
+                }`}
+              >
+                {role === 'CUSTOMER' ? 'Customer' : role === 'PROVIDER' ? 'Provider' : 'Admin'}
+              </button>
+            ))}
+          </div>
+
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Email</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                {selectedRole === 'CUSTOMER'
+                  ? 'Customer Email'
+                  : selectedRole === 'PROVIDER'
+                    ? 'Provider Email'
+                    : 'Admin Email'}
+              </label>
               <input
                 type="email"
                 required
+                autoComplete="off"
                 placeholder="you@gmail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -86,7 +118,7 @@ export function LoginPage() {
               label="Password"
               value={password}
               onChange={setPassword}
-              autoComplete="current-password"
+              autoComplete="new-password"
             />
 
             <div className="flex justify-end">
@@ -555,6 +587,7 @@ export function ResetPasswordPage() {
     </div>
   );
 }
+
 export function ProfileSettingsPage() {
   const { user, refreshUser } = useAuth();
   const [name, setName] = useState(user?.name || '');
