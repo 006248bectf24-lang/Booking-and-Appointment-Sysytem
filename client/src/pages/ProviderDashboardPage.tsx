@@ -254,32 +254,30 @@ export function ProviderDashboardPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200">
-          <div className="text-xs font-medium text-slate-500">Today&apos;s Appointments</div>
-          <div className="text-2xl font-extrabold text-slate-900 mt-1">{stats.todaysCount ?? 0}</div>
+        <div className="bg-white p-5 rounded-3xl border border-stone-200 shadow-2xs">
+          <div className="text-xs font-semibold text-slate-500">Today&apos;s Appointments</div>
+          <div className="text-3xl font-extrabold text-slate-900 mt-1">{stats.todaysCount ?? 0}</div>
         </div>
-        <div className="bg-white p-5 rounded-2xl border border-slate-200">
-          <div className="text-xs font-medium text-slate-500">Bookings This Week</div>
-          <div className="text-2xl font-extrabold text-indigo-600 mt-1">
-            {stats.bookingsPerWeek ?? 0}
-          </div>
+        <div className="bg-gradient-to-br from-teal-900 to-emerald-800 text-white p-5 rounded-3xl shadow-sm">
+          <div className="text-xs font-semibold text-teal-100">Bookings This Week</div>
+          <div className="text-3xl font-extrabold mt-1">{stats.bookingsPerWeek ?? 0}</div>
         </div>
-        <div className="bg-white p-5 rounded-2xl border border-slate-200">
-          <div className="text-xs font-medium text-slate-500">Cancellation Rate (30d)</div>
-          <div className="text-2xl font-extrabold text-rose-600 mt-1">
+        <div className="bg-white p-5 rounded-3xl border border-stone-200 shadow-2xs">
+          <div className="text-xs font-semibold text-slate-500">Cancellation Rate (30d)</div>
+          <div className="text-3xl font-extrabold text-rose-600 mt-1">
             {stats.cancellationRate ?? 0}%
           </div>
         </div>
-        <div className="bg-white p-5 rounded-2xl border border-slate-200">
-          <div className="text-xs font-medium text-slate-500">Total Bookings (30d)</div>
-          <div className="text-2xl font-extrabold text-slate-900 mt-1">
+        <div className="bg-white p-5 rounded-3xl border border-stone-200 shadow-2xs">
+          <div className="text-xs font-semibold text-slate-500">Total Bookings (30d)</div>
+          <div className="text-3xl font-extrabold text-amber-700 mt-1">
             {stats.totalLast30Days ?? 0}
           </div>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+      <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-3">
         {(
           [
             ['appointments', 'Appointments'],
@@ -291,10 +289,10 @@ export function ProviderDashboardPage() {
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
+            className={`px-5 py-2 rounded-full text-sm font-bold transition cursor-pointer ${
               tab === key
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                ? 'bg-teal-900 text-white shadow-xs'
+                : 'bg-white text-slate-600 border border-stone-200 hover:border-teal-400'
             }`}
           >
             {label}

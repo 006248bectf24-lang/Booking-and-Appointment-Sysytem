@@ -62,7 +62,7 @@ async function seed() {
     category: 'Clinic',
     bio: 'Board-certified dermatologist offering clinical skin consultations, laser follow-ups, and personalized treatment plans.',
     location: 'Blue Area Clinic, Islamabad / Video Call',
-    photoUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80',
+    photoUrl: '/images/provider-clinic.jpg',
     timezone: 'Asia/Karachi',
     approvalStatus: 'APPROVED',
     minNoticeMinutes: 60,
@@ -131,7 +131,7 @@ async function seed() {
     category: 'Tutor',
     bio: 'Senior Full Stack Architect helping engineers master distributed systems, interview prep, and architecture reviews.',
     location: 'Google Meet (Global Remote)',
-    photoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+    photoUrl: '/images/provider-tutor.jpg',
     timezone: 'America/New_York',
     approvalStatus: 'APPROVED',
     minNoticeMinutes: 120,
@@ -175,7 +175,54 @@ async function seed() {
     exceptions: [],
   });
 
-  // Pending Provider 3 (for Admin approval workflow)
+  // Approved Provider 3: Luxury Salon (Asia/Karachi)
+  const mayaUser = await User.create({
+    name: 'Maya Wellness Studio',
+    email: 'maya.salon@appointflow.dev',
+    passwordHash: providerHash,
+    role: 'PROVIDER',
+    timezone: 'Asia/Karachi',
+  });
+
+  const mayaProfile = await ProviderProfile.create({
+    userId: mayaUser._id,
+    displayName: 'Maya Wellness & Hair Atelier',
+    category: 'Salon',
+    bio: 'Boutique hair styling, organic scalp therapy, and restorative spa sessions in a serene studio setting.',
+    location: 'F-6 Markaz, Islamabad',
+    photoUrl: '/images/provider-salon.jpg',
+    timezone: 'Asia/Karachi',
+    approvalStatus: 'APPROVED',
+    minNoticeMinutes: 60,
+    maxAdvanceDays: 30,
+    cancelCutoffHours: 12,
+    rescheduleCutoffHours: 12,
+  });
+
+  await Service.create([
+    {
+      providerId: mayaProfile._id,
+      name: 'Signature Hair & Scalp Ritual',
+      description: '60-minute luxury styling and nourishing botanical treatment.',
+      durationMinutes: 60,
+      bufferMinutes: 15,
+      price: 65,
+      isActive: true,
+    },
+  ]);
+
+  await AvailabilityRule.create({
+    providerId: mayaProfile._id,
+    weeklySchedule: [2, 3, 4, 5, 6].map((dayOfWeek) => ({
+      dayOfWeek,
+      isAvailable: true,
+      ranges: [{ startTime: '10:00', endTime: '19:00' }],
+      breaks: [{ startTime: '14:00', endTime: '15:00', label: 'Midday Break' }],
+    })),
+    exceptions: [],
+  });
+
+  // Pending Provider 4 (for Admin approval workflow)
   const pendingUser = await User.create({
     name: 'Lina Style Studio',
     email: 'pending.salon@appointflow.dev',
@@ -190,6 +237,7 @@ async function seed() {
     category: 'Salon',
     bio: 'Modern hair styling and grooming studio awaiting admin directory approval.',
     location: 'F-7 Markaz, Islamabad',
+    photoUrl: '/images/provider-salon.jpg',
     timezone: 'Asia/Karachi',
     approvalStatus: 'PENDING',
   });
